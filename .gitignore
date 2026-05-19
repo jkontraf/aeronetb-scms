@@ -1,20 +1,11 @@
-﻿# Dependencies
 node_modules/
 **/node_modules/
-*.log
-
-# Environment files (NEVER commit these)
 .env
 .env.local
-**/.env
-!**/.env.example
-
-# IDE/OS junk
+/.env
+!/.env.example
+*.log
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Build artifacts
-dist/
-build/
