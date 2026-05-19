@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroNetB SCMS</title>
+<link rel="stylesheet" href="css/styles.css">
+<script>
+    // CHANGE THIS for deployment. Local dev: http://localhost:3000.
+    // Render: https://aeronetb-api.onrender.com (or whatever your API URL is).
+    window.AERONETB_API_BASE = 'http://localhost:3000';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
+</head>
+<body>
+
+<div class="app" id="app" hidden>
+
+    <!-- App bar -->
+    <header class="appbar">
+        <div class="brand">
+            <span class="brand-mark">AB</span>
+            <span>AeroNetB <sup>SCMS</sup></span>
+        </div>
+        <div class="appbar-spacer"></div>
+        <div class="user-chip" id="userChip">
+            <span class="dot live" title="connected"></span>
+            <span>
+                <div class="name" id="userName"></div>
+                <div class="role" id="userRole"></div>
+            </span>
+        </div>
+        <button class="btn-text" id="logoutBtn">Sign out</button>
+    </header>
+
+    <!-- Tab nav (filled by JS based on role permissions) -->
+    <nav class="tabnav" id="tabnav"></nav>
+
+    <!-- Main content (filled by the active view) -->
+    <main id="main"></main>
+</div>
+
+<!-- Toast container -->
+<div class="toasts" id="toasts"></div>
+
+<!-- Modal mount point -->
+<div id="modalMount"></div>
+
+
+<!-- Order matters: auth + api first, then views, then app entry. -->
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/views/procurement.js"></script>
+<script src="js/views/quality.js"></script>
+<script src="js/views/manager.js"></script>
+<script src="js/views/engineer.js"></script>
+<script src="js/views/auditor.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

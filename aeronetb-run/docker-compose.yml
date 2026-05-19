@@ -1,0 +1,67 @@
+# =========================================================================
+# AeroNetB SCMS — Local runtime stack (Postgres + Mongo)
+# =========================================================================
+# Brings up both databases AND auto-loads the Phase 1 SQL + JS files on
+# first start. Idempotent: re-running `docker compose up -d` does nothing
+# if the containers are already running. To re-load data, run reset.sh.
+#
+# This file assumes the following directory layout:
+#
+#   ~/aeronetb/
+#     ├── aeronetb-phase1/    (database files — must exist BEFORE first up)
+#     ├── aeronetb-phase2/
+#     ├── aeronetb-phase3/
+#     └── aeronetb-run/       ← this file lives here
+#         ├── docker-compose.yml
+#         ├── bootstrap.sh
+#         ├── reset.sh
+#         └── verify.sh
+#
+# =========================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aeronetb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: aeronetb
+    ports:
+      - "5432:5432"
+    volumes:
+      - aeronetb-pg:/var/lib/postgresql/data
+      # Postgres image auto-runs every .sql/.sh in /docker-entrypoint-initdb.d
+      # in alphabetical order on FIRST start only (when the data volume is empty).
+      # The four Phase 1 files are numbered 01_..04_ which is exactly the
+      # order they need to load in.
+      - ../aeronetb-phase1/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aeronetb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: aeronetb-mongo
+    restart: unless-stopped
+    environment:
+      # Tells the mongo entrypoint which DB to switch to before running JS files.
+      MONGO_INITDB_DATABASE: aeronetb
+    ports:
+      - "27017:27017"
+    volumes:
+      - aeronetb-mongo:/data/db
+      # Same convention: .js files in this dir auto-run on first start.
+      - ../aeronetb-phase1/mongo:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  aeronetb-pg:
+  aeronetb-mongo:

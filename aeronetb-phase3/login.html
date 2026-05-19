@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroNetB — Sign in</title>
+<link rel="stylesheet" href="css/styles.css">
+<script>
+    // CHANGE THIS for deployment. For local dev keep as http://localhost:3000.
+    // For Render, set to your API service URL (e.g. https://aeronetb-api.onrender.com).
+    window.AERONETB_API_BASE = 'http://localhost:3000';
+</script>
+</head>
+<body class="login-page">
+
+<div class="login-card">
+    <div class="login-brand">
+        <span class="name">AeroNetB</span>
+        <span class="tag">Supply Chain Management System · v1.0</span>
+    </div>
+
+    <div id="loginError" class="login-error"></div>
+
+    <form id="loginForm">
+        <div class="field">
+            <label for="email">Operator email</label>
+            <input id="email" type="email" name="email" required autocomplete="username" autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Passphrase</label>
+            <input id="password" type="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn primary" id="loginBtn">Sign in</button>
+    </form>
+
+    <div class="demo-hint">
+        <div class="label">Demo accounts · all password = Demo123!</div>
+        <div>
+            <button data-fill="alice@aeronetb.demo">alice@aeronetb.demo</button> — Procurement Officer<br>
+            <button data-fill="bob@aeronetb.demo">bob@aeronetb.demo</button> — Quality Inspector<br>
+            <button data-fill="carol@aeronetb.demo">carol@aeronetb.demo</button> — Supply Chain Manager<br>
+            <button data-fill="dave@aeronetb.demo">dave@aeronetb.demo</button> — Equipment Engineer<br>
+            <button data-fill="eve@aeronetb.demo">eve@aeronetb.demo</button> — Auditor
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+    // If we already have a valid session, jump straight to the dashboard.
+    if (auth.getToken()) {
+        location.href = 'index.html';
+    }
+
+    const form     = document.getElementById('loginForm');
+    const emailEl  = document.getElementById('email');
+    const passEl   = document.getElementById('password');
+    const errEl    = document.getElementById('loginError');
+    const btn      = document.getElementById('loginBtn');
+
+    // One-click email fill for the demo accounts.
+    document.querySelectorAll('.demo-hint [data-fill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            emailEl.value = btn.dataset.fill;
+            passEl.value = 'Demo123!';
+            passEl.focus();
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.classList.remove('visible');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+            const { token, user } = await api.auth.login(emailEl.value, passEl.value);
+            auth.setSession(token, user);
+            location.href = 'index.html';
+        } catch (err) {
+            errEl.textContent = err.message || 'Sign in failed';
+            errEl.classList.add('visible');
+            btn.disabled = false;
+            btn.textContent = 'Sign in';
+            passEl.select();
+        }
+    });
+</script>
+
+</body>
+</html>
